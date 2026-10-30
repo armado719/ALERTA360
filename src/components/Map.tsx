@@ -6,9 +6,9 @@ import L from 'leaflet'
 import 'leaflet.heat'
 import { DisasterEvent } from '../types'
 import { Location } from '../services/api'
-import { typeBadgeHtml } from '../data/eventIcons'
+import { setIconStyle, typeBadgeHtml, type IconStyle } from '../data/eventIcons'
 import { DISASTER_TYPES, typeColor, typeLabel } from '../data/eventTypes'
-import TypeBadge from './TypeBadge'
+import TypeBadge, { useIconStyle } from './TypeBadge'
 
 const Map3D = lazy(() => import('./Map3D'))
 
@@ -197,11 +197,14 @@ function ClusterLayer({
   selectedEvent,
   onSelectEvent,
   heatmap,
+  iconStyle,
 }: {
   events: DisasterEvent[]
   selectedEvent: DisasterEvent | null
   onSelectEvent: (event: DisasterEvent | null) => void
   heatmap: boolean
+  /** Solo para reconstruir los marcadores al cambiar entre plano y 3D. */
+  iconStyle: IconStyle
 }) {
   const map = useMap()
 
@@ -324,7 +327,7 @@ function ClusterLayer({
       map.off('moveend', rebuild)
       map.removeLayer(group)
     }
-  }, [map, events, selectedEvent, onSelectEvent, heatmap])
+  }, [map, events, selectedEvent, onSelectEvent, heatmap, iconStyle])
 
   return null
 }
@@ -417,6 +420,7 @@ export default function Map({
   const [buildings, setBuildings] = useState(false)
   const [layersOpen, setLayersOpen] = useState(false)
   const [legendOpen, setLegendOpen] = useState(false)
+  const iconStyle = useIconStyle()
 
   // Leyenda: solo los tipos presentes, del más al menos frecuente.
   const legend = DISASTER_TYPES.map((dt) => ({ ...dt, count: events.filter((e) => e.type === dt.type).length }))
@@ -489,6 +493,7 @@ export default function Map({
             selectedEvent={selectedEvent}
             onSelectEvent={onSelectEvent}
             heatmap={heatmap}
+            iconStyle={iconStyle}
           />
 
           {locations && locations.length > 0 && <LocationCircles locations={locations} />}
@@ -591,6 +596,24 @@ export default function Map({
                                bg-[#0e1a26]/92 backdrop-blur-md border border-white/10
                                shadow-[0_10px_30px_-10px_rgba(0,0,0,.8)]"
                   >
+                    <li className="flex items-center justify-between gap-2 px-1.5 pb-1.5 mb-1 border-b border-white/10">
+                      <span className="text-[10.5px] font-semibold text-slate-400">Iconos</span>
+                      <span role="radiogroup" aria-label="Estilo de iconos" className="flex rounded-lg bg-white/5 p-0.5">
+                        {([['flat', 'Plano'], ['3d', '3D']] as const).map(([value, label]) => (
+                          <button
+                            key={value}
+                            role="radio"
+                            aria-checked={iconStyle === value}
+                            onClick={() => setIconStyle(value)}
+                            className={`px-2 py-0.5 rounded-md text-[10.5px] font-semibold transition ${
+                              iconStyle === value ? 'bg-cyan-400/20 text-cyan-200' : 'text-slate-400 hover:text-slate-200'
+                            }`}
+                          >
+                            {label}
+                          </button>
+                        ))}
+                      </span>
+                    </li>
                     {legend.map((dt) => (
                       <li key={dt.type} className="group flex items-center gap-2 px-1.5 py-1 rounded-lg hover:bg-white/5 transition">
                         <TypeBadge type={dt.type} size={22} />

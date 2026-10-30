@@ -26,11 +26,32 @@ Este documento registra **todos los cambios significativos** del proyecto ALERTA
 | `tsc --noEmit` frontend | ✅ 0 errores |
 | Build frontend (`vite build`) | ✅ 2.465 módulos · `index` 760 kB (247 kB gzip) + `Map3D` 812 kB (221 kB gzip) · aviso de tamaño de chunk |
 | Tests backend | ✅ 190/190 en 19 archivos con la suite completa (`vitest run`). Con la máquina muy cargada (backend y Vite corriendo) 3 archivos pueden fallar por timeout: pasó una vez el 2026-10-29 y las dos ejecuciones siguientes dieron 190/190 |
-| Cambios sin commitear | Ninguno. Fuera del repo a propósito: `.claude/` (configuración local) e `IDEAN.MD` (prompt usado con opencode) |
+| Cambios sin commitear | ⚠️ Sí: iconos planos MGC + interruptor Plano / 3D. Fuera del repo a propósito: `.claude/` (configuración local) e `IDEAN.MD` (prompt usado con opencode) |
 
 ---
 
 ## 🗓️ Historial de Cambios
+### **2026-10-30 — Iconos planos con MGC + interruptor Plano / 3D** · ⚠️ sin commitear
+
+#### Diagnóstico:
+- A un amigo del usuario los iconos 3D le parecieron hechos con IA, y lo son: el set de Jahanvi dice "Midjourney + Figma". El usuario eligió como estilo normal los iconos planos de *MGC Weather Icons* (Richard, CC BY 4.0), pero quiso conservar el 3D como opción.
+- Del archivo MGC solo la variante "solid line" está en vectores; las versiones "color" y "filled" son imágenes pegadas. Además se agotaron las llamadas al conector de Figma del plan gratis (Starter) tras exportar 3 de 7 glifos: lluvia fuerte, temperatura alta y seco.
+
+#### Cambios Realizados:
+- ✅ `src/data/mgcGlyphs.ts` — los 3 glifos MGC (un trazado en 48×48 cada uno) para lluvia, ola de calor y sequía; los otros 9 tipos siguen con los glifos propios, que tienen el mismo grosor de trazo.
+- ✅ `eventIcons.ts` — estilo `flat` / `3d` guardado en `localStorage` (`alerta360_icon_style`, plano por defecto) con `getIconStyle`, `setIconStyle` y `subscribeIconStyle`. En 3D solo cambian los 4 tipos que tienen PNG; los demás siguen planos.
+- ✅ `TypeBadge` usa `useSyncExternalStore` para redibujarse al cambiar el estilo; el mapa reconstruye los marcadores (`iconStyle` en las dependencias de `ClusterLayer`).
+- ✅ Leyenda del mapa: interruptor "Iconos: Plano | 3D" (`role="radiogroup"`).
+- ✅ README: créditos de los dos sets.
+
+#### Estado:
+- ✅ TSC frontend 0 · build OK
+- ✅ Navegador (datos reales): en Plano se ven los 3 glifos MGC y 0 insignias 3D; en 3D, 6 insignias 3D; al volver a Plano, todo como antes, y la elección queda guardada
+- ⏳ Faltan 4 glifos MGC (tormenta, nieve, tifón y tormenta de arena) por el límite de Figma: se pueden exportar a mano como SVG
+- ⏳ La versión "color" de MGC (más 3D y hecha por un diseñador) podría reemplazar los 3D de Jahanvi, pero hay que exportarla a mano
+
+---
+
 ### **2026-10-29 — Iconos 3D de clima desde Figma (lluvia, tormenta, nieve y calor)** · `1bd520e`
 
 #### Diagnóstico:

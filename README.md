@@ -216,4 +216,6 @@ El proyecto se desarrolló con ayuda de asistentes de IA para programar (Claude 
 
 **Licencia:** [MIT](LICENSE) para el código.
 
-**Créditos:** los iconos 3D de lluvia, tormenta, nieve y calor son de *Weather 3D Icons* de **Jahanvi** ([@me_Jahanvi](https://x.com/me_Jahanvi)), publicados en la Comunidad de Figma. Los demás iconos de tipos de desastre son propios.
+**Créditos de iconos** (la leyenda del mapa permite elegir entre estilo plano y 3D):
+- Plano: lluvia, ola de calor y sequía son de *MGC Weather Icons* de **Richard** (Comunidad de Figma, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)); los demás son propios.
+- 3D: lluvia, tormenta, nieve y calor son de *Weather 3D Icons* de **Jahanvi** ([@me_Jahanvi](https://x.com/me_Jahanvi)), hechos con Midjourney y publicados en la Comunidad de Figma.

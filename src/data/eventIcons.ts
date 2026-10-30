@@ -1,8 +1,11 @@
-// Iconos propios por tipo de desastre (24×24, trazo blanco redondeado).
-// Una sola fuente para el mapa (Leaflet usa HTML en texto) y para React
-// (`TypeBadge`). Las zonas con `fill-opacity` dan el efecto de dos tonos.
+// Iconos por tipo de desastre. Una sola fuente para el mapa (Leaflet usa HTML
+// en texto) y para React (`TypeBadge`). Dos estilos que el usuario elige:
+// - "plano" (por defecto): glifos blancos; lluvia, calor y sequía son de MGC
+//   (`mgcGlyphs.ts`) y el resto propios (24×24, trazo redondeado).
+// - "3d": PNG 3D para los tipos que lo tienen; los demás siguen planos.
 
 import { typeColor } from './eventTypes'
+import { MGC_GLYPHS } from './mgcGlyphs'
 // Iconos 3D de clima: "Weather 3D Icons" de Jahanvi (Comunidad de Figma,
 // archivo 1:661–1:670). Se exportan con su fondo oscuro (#01040C), por eso la
 // insignia 3D usa ese mismo fondo y recorta el icono en círculo.
@@ -11,7 +14,7 @@ import rain3d from '../assets/icons3d/rain.png'
 import snow3d from '../assets/icons3d/snow.png'
 import storm3d from '../assets/icons3d/storm.png'
 
-/** Tipos con icono 3D; el resto usa los SVG propios de abajo. */
+/** Tipos con icono 3D; el resto usa los SVG planos también en modo 3D. */
 const ICONS_3D: Record<string, string> = {
   rain: rain3d,
   storm: storm3d,
@@ -19,8 +22,48 @@ const ICONS_3D: Record<string, string> = {
   heatwave: heatwave3d,
 }
 
+// ---------------------------------------------------------------------------
+// Estilo elegido (por dispositivo: es una preferencia visual, no del perfil)
+// ---------------------------------------------------------------------------
+export type IconStyle = 'flat' | '3d'
+
+const STYLE_KEY = 'alerta360_icon_style'
+const STYLE_EVENT = 'alerta360:icon-style'
+
+function readStoredStyle(): IconStyle {
+  try {
+    return localStorage.getItem(STYLE_KEY) === '3d' ? '3d' : 'flat'
+  } catch {
+    return 'flat'
+  }
+}
+
+let currentStyle: IconStyle = readStoredStyle()
+
+export function getIconStyle(): IconStyle {
+  return currentStyle
+}
+
+export function setIconStyle(style: IconStyle): void {
+  if (style === currentStyle) return
+  currentStyle = style
+  try {
+    localStorage.setItem(STYLE_KEY, style)
+  } catch {
+    // Sin almacenamiento el cambio dura hasta recargar.
+  }
+  window.dispatchEvent(new Event(STYLE_EVENT))
+}
+
+/** Suscripción para `useSyncExternalStore`. */
+export function subscribeIconStyle(onChange: () => void): () => void {
+  window.addEventListener(STYLE_EVENT, onChange)
+  return () => window.removeEventListener(STYLE_EVENT, onChange)
+}
+
 const FILL = 'fill="#fff" fill-opacity=".28" stroke="none"'
 
+// Glifos propios (lluvia, calor y sequía vienen de MGC_GLYPHS).
 const GLYPHS: Record<string, string> = {
   // Sismograma sobre el suelo agrietado
   earthquake:
@@ -44,11 +87,6 @@ const GLYPHS: Record<string, string> = {
     '<path d="M4 11 12 4.5 20 11"/><path d="M6 9.8v3.4M18 9.8v3.4"/>' +
     '<path d="M2 16.5c1.7 0 1.7-1.2 3.3-1.2s1.7 1.2 3.4 1.2 1.6-1.2 3.3-1.2 1.7 1.2 3.4 1.2 1.6-1.2 3.3-1.2 1.6 1.2 3.3 1.2"/>' +
     '<path d="M2 20.5c1.7 0 1.7-1.2 3.3-1.2s1.7 1.2 3.4 1.2 1.6-1.2 3.3-1.2 1.7 1.2 3.4 1.2 1.6-1.2 3.3-1.2 1.6 1.2 3.3 1.2"/>',
-  // Nube con gotas
-  rain:
-    `<path ${FILL} d="M7 14.5a4 4 0 0 1-.4-8A5.5 5.5 0 0 1 17 7.6a3.5 3.5 0 0 1 .2 6.9z"/>` +
-    '<path d="M7 14.5a4 4 0 0 1-.4-8A5.5 5.5 0 0 1 17 7.6a3.5 3.5 0 0 1 .2 6.9z"/>' +
-    '<path d="m8.5 17.5-1 2.5M12.5 17.5l-1 2.5M16.5 17.5l-1 2.5"/>',
   // Nube con rayo
   storm:
     `<path ${FILL} d="M7 13.5a4 4 0 0 1-.4-8A5.5 5.5 0 0 1 17 6.6a3.5 3.5 0 0 1 .2 6.9z"/>` +
@@ -64,17 +102,6 @@ const GLYPHS: Record<string, string> = {
     `<path ${FILL} d="M12 2.8c1.2 3.2 5.4 5 5.4 10.4a5.4 5.4 0 0 1-10.8 0c0-2.4 1.1-3.9 2.3-5 0 2 .9 3.1 2 3.3-.2-3.4-.6-5.6 1.1-8.7z"/>` +
     '<path d="M12 2.8c1.2 3.2 5.4 5 5.4 10.4a5.4 5.4 0 0 1-10.8 0c0-2.4 1.1-3.9 2.3-5 0 2 .9 3.1 2 3.3-.2-3.4-.6-5.6 1.1-8.7z"/>' +
     '<path d="M12 18.6a2 2 0 0 0 2-2c0-1.5-1.2-2.2-2-3.4-.8 1.2-2 1.9-2 3.4a2 2 0 0 0 2 2z"/>',
-  // Sol sobre tierra agrietada
-  drought:
-    `<circle ${FILL} cx="12" cy="8.5" r="3.2"/>` +
-    '<circle cx="12" cy="8.5" r="3.2"/>' +
-    '<path d="M12 2.5v1.2M6 8.5h1.2M16.8 8.5H18M7.8 4.3l.9.9M16.2 4.3l-.9.9"/>' +
-    '<path d="M2.5 15.5h19"/><path d="m7 15.5 1.6 2.2-1 2.8M13 15.5l-.8 2 1.8 1.6-.6 1.4M18 15.5l-1.4 2.6"/>',
-  // Termómetro alto con ondas de calor
-  heatwave:
-    `<circle ${FILL} cx="9" cy="16.6" r="2.4"/>` +
-    '<path d="M7 13.7V5a2 2 0 0 1 4 0v8.7a4 4 0 1 1-4 0z"/><path d="M9 14.2V8"/>' +
-    '<path d="M15.5 6.5c1 .9 1 1.9 0 2.8s-1 1.9 0 2.8M19 6.5c1 .9 1 1.9 0 2.8s-1 1.9 0 2.8"/>',
   // Copo de nieve
   snow:
     '<path d="M12 2.5v19M3.8 7.2l16.4 9.6M3.8 16.8l16.4-9.6"/>' +
@@ -89,6 +116,13 @@ const FALLBACK = '<circle cx="12" cy="12" r="7"/><path d="M12 8.5v4M12 15.5v.01"
 
 /** `<svg>` blanco del tipo, listo para insertar como HTML. */
 export function typeGlyphSvg(type: string, size: number): string {
+  const mgc = MGC_GLYPHS[type]
+  if (mgc) {
+    return (
+      `<svg width="${size}" height="${size}" viewBox="0 0 48 48" aria-hidden="true">` +
+      `<path fill="#fff" d="${mgc}"/></svg>`
+    )
+  }
   return (
     `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="#fff" ` +
     `stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">` +
@@ -97,8 +131,8 @@ export function typeGlyphSvg(type: string, size: number): string {
 }
 
 /** Insignia redonda (color del tipo + icono) como HTML; la estiliza `.a360-badge`. */
-export function typeBadgeHtml(type: string, size: number): string {
-  const icon3d = ICONS_3D[type]
+export function typeBadgeHtml(type: string, size: number, style: IconStyle = currentStyle): string {
+  const icon3d = style === '3d' ? ICONS_3D[type] : undefined
   if (icon3d) {
     return (
       `<span class="a360-badge is-3d" style="--t:${typeColor(type)};width:${size}px;height:${size}px">` +
