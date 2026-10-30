@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/armado719/ALERTA360/actions/workflows/ci.yml/badge.svg)](https://github.com/armado719/ALERTA360/actions/workflows/ci.yml)
 [![Demo](https://img.shields.io/badge/demo-en%20vivo-22d3ee)](https://armado719.github.io/ALERTA360/)
-![Tests](https://img.shields.io/badge/tests-190%20pasando-25d07d)
+![Tests](https://img.shields.io/badge/tests-191%20pasando-25d07d)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6)
 
 ### 👉 [Ver el demo en vivo](https://armado719.github.io/ALERTA360/)
@@ -19,7 +19,7 @@
 
 ## 🇬🇧 TL;DR (English)
 
-ALERTA360 is a full-stack disaster-alert platform (React + Fastify + PostgreSQL, TypeScript end to end). It ingests 6 official sources every few minutes, de-duplicates events, matches them against each user's alert zones (circles or polygons, antimeridian-safe) and notifies them in real time via WebSocket, Web Push, email and SMS. It ships with 190 tests, CI, a production Docker/nginx/Prometheus setup and a [live demo](https://armado719.github.io/ALERTA360/). The section [Lo que aprendí](#-lo-que-aprendí-bugs-reales-con-datos-reales) describes real bugs found by testing against live data.
+ALERTA360 is a full-stack disaster-alert platform (React + Fastify + PostgreSQL, TypeScript end to end). It ingests 6 official sources every few minutes, de-duplicates events, matches them against each user's alert zones (circles or polygons, antimeridian-safe) and notifies them in real time via WebSocket, Web Push, email and SMS. It ships with 191 tests, CI, a production Docker/nginx/Prometheus setup and a [live demo](https://armado719.github.io/ALERTA360/). The section [Lo que aprendí](#-lo-que-aprendí-bugs-reales-con-datos-reales) describes real bugs found by testing against live data.
 
 ---
 
@@ -143,7 +143,7 @@ La lección más importante del proyecto: **un test que pasa con datos inventado
 
 ## ✅ Calidad
 
-- **190 tests** (Vitest) en el backend: motor de alertas, geometría, cada fuente con respuestas reales, autenticación, rutas y circuit breaker.
+- **191 tests** (Vitest) en el backend: motor de alertas, geometría, cada fuente con respuestas reales, autenticación, rutas y circuit breaker.
 - **CI en GitHub Actions**: type-check y build del frontend, tests y build del backend, y build de Docker en cada push y PR.
 - **TypeScript estricto** en frontend y backend (`tsc --noEmit` sin errores).
 

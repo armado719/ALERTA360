@@ -231,7 +231,7 @@ export default function EventsExplorer({
                           <div className="flex items-center justify-between mt-1 pl-4 text-[10px] text-slate-500">
                             <span className="flex items-center gap-2">
                               <span className="font-mono">{new Date(event.detectedAt).toLocaleString('es-CO', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: 'short' })}</span>
-                              {event.magnitude && <span>{magnitudeText(event.type, event.magnitude)}</span>}
+                              {event.magnitude ? <span>{magnitudeText(event.type, event.magnitude)}</span> : null}
                             </span>
                             <span className="uppercase tracking-wide">{SOURCE_LABELS[event.source] ?? event.source}</span>
                           </div>

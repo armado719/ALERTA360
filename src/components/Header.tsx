@@ -15,6 +15,8 @@ interface HeaderProps {
   onLocationClick?: () => void
   locationsCount?: number
   onSettingsClick?: () => void
+  /** Abre el Centro de eventos, que trae su propio buscador. */
+  onSearchClick?: () => void
 }
 
 export default function Header({
@@ -28,6 +30,7 @@ export default function Header({
   onLocationClick,
   locationsCount = 0,
   onSettingsClick,
+  onSearchClick,
 }: HeaderProps) {
   const [now, setNow] = useState(() => new Date())
 
@@ -99,7 +102,7 @@ export default function Header({
           <span className="text-[10.5px] text-slate-500">{dateStr}</span>
         </div>
 
-        <IconButton title="Buscar eventos" hoverColor="cyan">
+        <IconButton title="Buscar eventos" hoverColor="cyan" onClick={onSearchClick}>
           <Search className="w-[17px] h-[17px]" />
         </IconButton>
 

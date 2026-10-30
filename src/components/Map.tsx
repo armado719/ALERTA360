@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Search, Crosshair, Plus, Minus, Layers, Box, Tag, Check, Flame, Building2, Play, Pause, History } from 'lucide-react'
+import { Maximize, Crosshair, Plus, Minus, Layers, Box, Tag, Check, Flame, Building2, Play, Pause, History } from 'lucide-react'
 import { MapContainer, TileLayer, useMap } from 'react-leaflet'
 import L from 'leaflet'
 import 'leaflet.heat'
@@ -661,7 +661,7 @@ export default function Map({
                          text-slate-300 hover:text-cyan-300 hover:border-cyan-300/40
                          shadow-[0_10px_30px_-10px_rgba(0,0,0,.8)] transition-colors"
             >
-              <Search className="w-4 h-4" />
+              <Maximize className="w-4 h-4" />
             </motion.button>
             <motion.button
               whileHover={{ scale: 1.06 }}

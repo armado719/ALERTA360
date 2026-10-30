@@ -955,6 +955,11 @@ function ideamParseDmy(value: string): string {
   return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`
 }
 
+/** Celda numérica; vacía o ilegible → NaN (Number('') daría 0 y mentiría). */
+function ideamNumber(value: string): number {
+  return value.trim() === '' ? NaN : Number(value)
+}
+
 /** El CSV llega en Latin-1 y con columnas que se ubican por nombre, no por posición. */
 export function parseIDEAMLandslideCsv(buf: Buffer): IDEAMLandslideRow[] {
   const lines = buf.toString('latin1').split(/\r?\n/).filter((l) => l.trim() !== '')
@@ -987,9 +992,9 @@ export function parseIDEAMLandslideCsv(buf: Buffer): IDEAMLandslideRow[] {
       municipio: get(idx.municipio),
       dane: get(idx.dane),
       nivel: get(idx.nivel).toUpperCase(),
-      acumulado3d: Number(get(idx.tres)),
-      acumulado10d: Number(get(idx.diez)),
-      diasLluvia: Number(get(idx.dias)),
+      acumulado3d: ideamNumber(get(idx.tres)),
+      acumulado10d: ideamNumber(get(idx.diez)),
+      diasLluvia: ideamNumber(get(idx.dias)),
       fecha: ideamParseDmy(get(idx.fecha)),
     })
   }
@@ -1037,13 +1042,21 @@ export function mapIDEAMLandslide(
   const lugar = departamento ? `${nombre} (${departamento})` : nombre
   const nivelTexto = nivel.toLowerCase()
 
-  const tres = Number.isFinite(row.acumulado3d) ? row.acumulado3d : 0
-  const diez = Number.isFinite(row.acumulado10d) ? row.acumulado10d : 0
-  const dias = Number.isFinite(row.diasLluvia) ? Math.round(row.diasLluvia) : 0
+  // El boletín real puede traer filas sin lluvia (2026-10-30: Bello, ALTA, con
+  // las tres columnas vacías). Se dice "sin datos" en vez de inventar 0 mm.
+  const tres = Number.isFinite(row.acumulado3d) ? row.acumulado3d : null
+  const diez = Number.isFinite(row.acumulado10d) ? row.acumulado10d : null
+  const dias = Number.isFinite(row.diasLluvia) ? Math.round(row.diasLluvia) : null
+
+  const lluvia =
+    tres !== null && diez !== null
+      ? `Lluvia acumulada: ${ideamDecimal(tres)} mm en 3 días y ${ideamDecimal(diez)} mm en 10 días` +
+        (dias !== null ? ` (${dias} días con lluvia). ` : '. ')
+      : 'El boletín no trae datos de lluvia acumulada para este municipio. '
 
   const description =
-    `Lluvia acumulada: ${ideamDecimal(tres)} mm en 3 días y ${ideamDecimal(diez)} mm en 10 días ` +
-    `(${dias} días con lluvia). Boletín del IDEAM del ${ideamLongDate(row.fecha)}. ` +
+    lluvia +
+    `Boletín del IDEAM del ${ideamLongDate(row.fecha)}. ` +
     `Fuente: IDEAM — Oficina del Servicio de Pronósticos y Alertas (OSPA). ` +
     `Nivel orientativo para prepararse; no es una declaratoria oficial de alerta.`
 
@@ -1053,7 +1066,7 @@ export function mapIDEAMLandslide(
     externalId: `${IDEAM_LANDSLIDE_PREFIX}${row.dane}-${nivelTexto}`,
     latitude: lat,
     longitude: lon,
-    magnitude: Number(diez.toFixed(1)),
+    magnitude: diez !== null ? Number(diez.toFixed(1)) : null,
     intensity: null,
     title: `Amenaza ${nivelTexto} por deslizamientos en ${lugar}`,
     description,

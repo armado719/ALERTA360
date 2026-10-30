@@ -235,6 +235,7 @@ function App() {
         onLocationClick={() => setShowLocationPanel(true)}
         locationsCount={locations.length}
         onSettingsClick={() => setShowSettings(true)}
+        onSearchClick={() => setShowEventsExplorer(true)}
       />
 
       <NotificationsPanel

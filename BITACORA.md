@@ -25,13 +25,34 @@ Este documento registra **todos los cambios significativos** del proyecto ALERTA
 | `tsc --noEmit` backend | ✅ 0 errores |
 | `tsc --noEmit` frontend | ✅ 0 errores |
 | Build frontend (`vite build`) | ✅ 2.465 módulos · `index` 760 kB (247 kB gzip) + `Map3D` 812 kB (221 kB gzip) · aviso de tamaño de chunk |
-| Tests backend | ✅ 190/190 en 19 archivos con la suite completa (`vitest run`). Con la máquina muy cargada (backend y Vite corriendo) 3 archivos pueden fallar por timeout: pasó una vez el 2026-10-29 y las dos ejecuciones siguientes dieron 190/190 |
-| Cambios sin commitear | ⚠️ Sí: iconos Meteocons. Fuera del repo a propósito: `.claude/` (configuración local) e `IDEAN.MD` (prompt usado con opencode) |
+| Tests backend | ✅ 191/191 en 19 archivos con la suite completa (`vitest run`). Con la máquina muy cargada (backend y Vite corriendo) 3 archivos pueden fallar por timeout: pasó una vez el 2026-10-29 y las dos ejecuciones siguientes dieron 190/190 |
+| Cambios sin commitear | Ninguno. Fuera del repo a propósito: `.claude/` (configuración local) e `IDEAN.MD` (prompt usado con opencode) |
 
 ---
 
 ## 🗓️ Historial de Cambios
-### **2026-10-30 — Iconos Meteocons (planos y 3D, animados en la tarjeta)** · ⚠️ sin commitear
+### **2026-10-30 — Arreglos: lluvia vacía del IDEAM, lupa del encabezado y "0" suelto en las listas** · ⚠️ sin commitear
+
+#### Diagnóstico:
+- **IDEAM:** la última fila del boletín (Bello, Antioquia, ALTA, fechada 30/10) llega con las tres columnas de lluvia vacías. `Number('')` vale 0, así que la tarjeta decía "0,0 mm en 3 días… (0 días con lluvia)": un dato inventado.
+- **Lupa:** el botón "Buscar eventos" del encabezado no tenía `onClick`. La lupa del mapa no buscaba: ajustaba la vista.
+- **Listas:** `{event.magnitude && …}` pintaba un "0" suelto cuando la magnitud era 0 (en la fila de Bello salía "5 h0").
+
+#### Cambios Realizados:
+- ✅ **ingestion.ts** — `ideamNumber()`: una celda vacía da NaN, no 0. Sin lluvia, la descripción empieza con "El boletín no trae datos de lluvia acumulada para este municipio.", `magnitude` queda en `null` y `rawData` guarda `null`.
+- ✅ **Test** con la fila real de Bello (16 en `ideam-landslide.test.ts`, 191 en total).
+- ✅ **Header / App** — la lupa abre el Centro de eventos, que ya enfoca su buscador al abrirse.
+- ✅ **Map** — el botón "Ajustar vista" usa el icono `Maximize` en lugar de una lupa.
+- ✅ **Dashboard / EventsExplorer** — la magnitud solo se muestra si es mayor que 0.
+
+#### Estado:
+- ✅ TSC backend y frontend 0 · 191/191 tests · build OK
+- ✅ Re-sincronización real de deslizamientos: 349 actualizados; Bello queda con `magnitude` null y el texto "no trae datos"
+- ✅ Navegador: la lupa abre el centro con el cursor en "Buscar en el centro…"; "Bello" aparece sin el "0" suelto; Pueblo Bello sigue mostrando "55,5 mm en 10 días"
+
+---
+
+### **2026-10-30 — Iconos Meteocons (planos y 3D, animados en la tarjeta)** · `f8ec214`
 
 #### Diagnóstico:
 - Se compararon varios sets de iconos: Weather 3D Icons de Jahanvi (hecho con Midjourney: "parecen de IA"), MGC Weather Icons (solo clima, y el conector de Figma del plan gratis se agotó), Fluent Emoji de Microsoft, Makin-Things weather-icons (animados, pero 6 de 12 tipos y sin cambios desde 2022) y **Meteocons** (Bas Milius, MIT).
@@ -47,7 +68,7 @@ Este documento registra **todos los cambios significativos** del proyecto ALERTA
 #### Estado:
 - ✅ TSC frontend 0 · build del demo OK
 - ✅ Navegador (643–648 eventos reales): 30 iconos Meteocons en pantalla, 0 rotos; el interruptor Plano / 3D cambia entre Flat y Fill; "Animados" pasa de 26 animados a 26 estáticos y vuelve; en capturas sucesivas la lluvia del icono de tormenta cambia de posición
-- ⚠️ Encontrado en la prueba: la última fila del boletín del IDEAM (Bello, ALTA, fechada 30/10) llega **sin datos de lluvia** y la app la muestra como "0,0 mm en 3 días… (0 días con lluvia)". Pendiente de arreglar: tratar los campos vacíos como "sin dato".
+- ✅ Encontrado en la prueba: la última fila del boletín del IDEAM (Bello, ALTA, fechada 30/10) llegaba **sin datos de lluvia** y salía como "0,0 mm…". Arreglado en la entrada siguiente.
 
 ---
 

@@ -93,6 +93,19 @@ describe('mapIDEAMLandslide', () => {
     expect(map(rows[3], 'ALTA')).toBeNull()
   })
 
+  it('una fila sin lluvia dice "sin datos" en vez de 0 mm (Bello, boletín real del 2026-10-30)', () => {
+    const [bello] = parseIDEAMLandslideCsv(csv(['553;ANDINA;ANTIOQUIA;BELLO;05088;ALTA;;;;30/10/2026']))
+    expect(bello.acumulado3d).toBeNaN()
+    expect(bello.acumulado10d).toBeNaN()
+
+    const m = map(bello)!
+    expect(m.severity).toBe('high')
+    expect(m.magnitude).toBeNull()
+    expect(m.description).toMatch(/^El boletín no trae datos de lluvia acumulada para este municipio\. /)
+    expect(m.description).not.toMatch(/0,0 mm/)
+    expect(m.rawData).toMatchObject({ acumulado3d: null, acumulado10d: null, diasLluvia: null })
+  })
+
   it('descarta DANE inexistente o mal formado y fechas ilegibles', () => {
     expect(map({ ...rows[0], dane: '99999' })).toBeNull()
     expect(map({ ...rows[0], dane: '5002' })).toBeNull()
