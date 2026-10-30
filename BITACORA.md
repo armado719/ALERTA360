@@ -26,11 +26,31 @@ Este documento registra **todos los cambios significativos** del proyecto ALERTA
 | `tsc --noEmit` frontend | ✅ 0 errores |
 | Build frontend (`vite build`) | ✅ 2.465 módulos · `index` 760 kB (247 kB gzip) + `Map3D` 812 kB (221 kB gzip) · aviso de tamaño de chunk |
 | Tests backend | ✅ 190/190 en 19 archivos con la suite completa (`vitest run`). Con la máquina muy cargada (backend y Vite corriendo) 3 archivos pueden fallar por timeout: pasó una vez el 2026-10-29 y las dos ejecuciones siguientes dieron 190/190 |
-| Cambios sin commitear | Ninguno. Fuera del repo a propósito: `.claude/` (configuración local) e `IDEAN.MD` (prompt usado con opencode) |
+| Cambios sin commitear | ⚠️ Sí: iconos Meteocons. Fuera del repo a propósito: `.claude/` (configuración local) e `IDEAN.MD` (prompt usado con opencode) |
 
 ---
 
 ## 🗓️ Historial de Cambios
+### **2026-10-30 — Iconos Meteocons (planos y 3D, animados en la tarjeta)** · ⚠️ sin commitear
+
+#### Diagnóstico:
+- Se compararon varios sets de iconos: Weather 3D Icons de Jahanvi (hecho con Midjourney: "parecen de IA"), MGC Weather Icons (solo clima, y el conector de Figma del plan gratis se agotó), Fluent Emoji de Microsoft, Makin-Things weather-icons (animados, pero 6 de 12 tipos y sin cambios desde 2022) y **Meteocons** (Bas Milius, MIT).
+- Meteocons cubre 11 de 12 tipos (todos menos sismo) con alertas propias: volcán en erupción, caída de rocas, incendio e inundación. Trae 4 estilos y versión animada. El usuario lo eligió.
+
+#### Cambios Realizados:
+- ✅ `src/assets/meteocons/` — 44 SVG (11 iconos × Flat/Fill × estático/animado, 208 kB) y la licencia MIT, copiados de `@meteocons/svg-static` y `@meteocons/svg` 3.0.0-next.10. Se copian al proyecto porque las alertas animadas solo existen en esa versión de prueba. Revisados: sin scripts ni enlaces externos.
+- ✅ `eventIcons.ts` reescrito: tipo → icono de Meteocons (con `import.meta.glob`); Plano = Flat y 3D = Fill. El sismo conserva su glifo propio, pintado con el color del tipo.
+- ✅ **Animados** (pedido del usuario: "no veo los animados"): interruptor "Animados" en la leyenda, aparte de Plano / 3D, guardado en `localStorage` (`alerta360_icon_animated`). Por defecto están activados, salvo que el sistema pida reducir movimiento. Animan el mapa, la leyenda y las listas; la tarjeta del evento siempre va animada. Los SVG usan SMIL, que funciona dentro de `<img>`.
+- ✅ Insignia nueva: fondo oscuro teñido con el color del tipo, aro interior del mismo color y el icono ampliado ×1,5 (Meteocons trae mucho margen; así se lee a 24 px).
+- ✅ Fuera: los PNG 3D de Jahanvi y los glifos de MGC, con sus créditos. README: crédito a Meteocons.
+
+#### Estado:
+- ✅ TSC frontend 0 · build del demo OK
+- ✅ Navegador (643–648 eventos reales): 30 iconos Meteocons en pantalla, 0 rotos; el interruptor Plano / 3D cambia entre Flat y Fill; "Animados" pasa de 26 animados a 26 estáticos y vuelve; en capturas sucesivas la lluvia del icono de tormenta cambia de posición
+- ⚠️ Encontrado en la prueba: la última fila del boletín del IDEAM (Bello, ALTA, fechada 30/10) llega **sin datos de lluvia** y la app la muestra como "0,0 mm en 3 días… (0 días con lluvia)". Pendiente de arreglar: tratar los campos vacíos como "sin dato".
+
+---
+
 ### **2026-10-30 — Iconos planos con MGC + interruptor Plano / 3D** · `36000e6`
 
 #### Diagnóstico:

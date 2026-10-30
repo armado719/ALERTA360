@@ -55,7 +55,7 @@ export default function EventDetailCard({
                 />
                 <div className="p-3.5">
                   <div className="flex items-start gap-2.5">
-                    <TypeBadge type={event.type} size={38} className="mt-0.5" />
+                    <TypeBadge type={event.type} size={42} className="mt-0.5" animated />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2 mb-1">
                         <span

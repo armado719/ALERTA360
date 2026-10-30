@@ -6,9 +6,9 @@ import L from 'leaflet'
 import 'leaflet.heat'
 import { DisasterEvent } from '../types'
 import { Location } from '../services/api'
-import { setIconStyle, typeBadgeHtml, type IconStyle } from '../data/eventIcons'
+import { setIconStyle, setIconsAnimated, typeBadgeHtml, type IconStyle } from '../data/eventIcons'
 import { DISASTER_TYPES, typeColor, typeLabel } from '../data/eventTypes'
-import TypeBadge, { useIconStyle } from './TypeBadge'
+import TypeBadge, { useIconStyle, useIconsAnimated } from './TypeBadge'
 
 const Map3D = lazy(() => import('./Map3D'))
 
@@ -198,13 +198,15 @@ function ClusterLayer({
   onSelectEvent,
   heatmap,
   iconStyle,
+  iconsAnimated,
 }: {
   events: DisasterEvent[]
   selectedEvent: DisasterEvent | null
   onSelectEvent: (event: DisasterEvent | null) => void
   heatmap: boolean
-  /** Solo para reconstruir los marcadores al cambiar entre plano y 3D. */
+  /** Solo para reconstruir los marcadores al cambiar de estilo o de animación. */
   iconStyle: IconStyle
+  iconsAnimated: boolean
 }) {
   const map = useMap()
 
@@ -327,7 +329,7 @@ function ClusterLayer({
       map.off('moveend', rebuild)
       map.removeLayer(group)
     }
-  }, [map, events, selectedEvent, onSelectEvent, heatmap, iconStyle])
+  }, [map, events, selectedEvent, onSelectEvent, heatmap, iconStyle, iconsAnimated])
 
   return null
 }
@@ -421,6 +423,7 @@ export default function Map({
   const [layersOpen, setLayersOpen] = useState(false)
   const [legendOpen, setLegendOpen] = useState(false)
   const iconStyle = useIconStyle()
+  const iconsAnimated = useIconsAnimated()
 
   // Leyenda: solo los tipos presentes, del más al menos frecuente.
   const legend = DISASTER_TYPES.map((dt) => ({ ...dt, count: events.filter((e) => e.type === dt.type).length }))
@@ -494,6 +497,7 @@ export default function Map({
             onSelectEvent={onSelectEvent}
             heatmap={heatmap}
             iconStyle={iconStyle}
+            iconsAnimated={iconsAnimated}
           />
 
           {locations && locations.length > 0 && <LocationCircles locations={locations} />}
@@ -613,6 +617,22 @@ export default function Map({
                           </button>
                         ))}
                       </span>
+                    </li>
+                    <li className="flex items-center justify-between gap-2 px-1.5 pb-1.5 mb-1 border-b border-white/10">
+                      <span className="text-[10.5px] font-semibold text-slate-400">Animados</span>
+                      <button
+                        role="switch"
+                        aria-checked={iconsAnimated}
+                        aria-label="Iconos animados"
+                        onClick={() => setIconsAnimated(!iconsAnimated)}
+                        className={`relative w-8 h-[18px] rounded-full transition ${iconsAnimated ? 'bg-cyan-400/70' : 'bg-white/15'}`}
+                      >
+                        <span
+                          className={`absolute top-[2px] w-[14px] h-[14px] rounded-full bg-white shadow transition-all ${
+                            iconsAnimated ? 'left-[16px]' : 'left-[2px]'
+                          }`}
+                        />
+                      </button>
                     </li>
                     {legend.map((dt) => (
                       <li key={dt.type} className="group flex items-center gap-2 px-1.5 py-1 rounded-lg hover:bg-white/5 transition">
