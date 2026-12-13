@@ -8,7 +8,7 @@ const ConfigSchema = z.object({
   PORT: z.coerce.number().default(3000),
   // Lista separada por comas: "https://alerta360.com,https://www.alerta360.com"
   CORS_ORIGIN: z.string().default('http://localhost:5173,http://127.0.0.1:5173'),
-  JWT_SECRET: z.string().min(1, 'JWT_SECRET is required'),
+  JWT_SECRET: z.string().min(32, 'JWT_SECRET must be at least 32 characters'),
   DATABASE_URL: z.string().min(1, 'DATABASE_URL is required'),
   // --- Entrega de notificaciones ---
   // Sin API key, el canal queda en `skipped` (no rompe nada).
