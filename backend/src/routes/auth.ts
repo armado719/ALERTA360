@@ -23,7 +23,7 @@ export async function registerAuthRoutes(fastify: FastifyInstance) {
     (fastify as any).jwt.sign({ id: user.id, email: user.email }, { expiresIn: '7d' })
 
   // POST /auth/register — crea la cuenta y deja la sesión iniciada
-  fastify.post('/register', async (request: FastifyRequest, reply: FastifyReply) => {
+  fastify.post('/register', { config: { rateLimit: { max: 5, timeWindow: '1 minute' } } }, async (request: FastifyRequest, reply: FastifyReply) => {
     const result = RegisterSchema.safeParse(request.body)
     if (!result.success) {
       return reply.status(400).send({ error: 'Invalid input', details: result.error.errors })
@@ -50,7 +50,7 @@ export async function registerAuthRoutes(fastify: FastifyInstance) {
   })
 
   // POST /auth/login
-  fastify.post('/login', async (request: FastifyRequest, reply: FastifyReply) => {
+  fastify.post('/login', { config: { rateLimit: { max: 5, timeWindow: '1 minute' } } }, async (request: FastifyRequest, reply: FastifyReply) => {
     const result = LoginSchema.safeParse(request.body)
     if (!result.success) {
       return reply.status(400).send({ error: 'Invalid input', details: result.error.errors })

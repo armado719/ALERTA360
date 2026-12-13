@@ -2,6 +2,7 @@ import Fastify, { type FastifyInstance } from 'fastify'
 import cors from '@fastify/cors'
 import jwt from '@fastify/jwt'
 import websocket from '@fastify/websocket'
+import rateLimit from '@fastify/rate-limit'
 import { PrismaClient } from '@prisma/client'
 import { config } from './utils/config'
 import logger from './utils/logger'
@@ -89,6 +90,10 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
 
   // Debe registrarse antes que cualquier ruta con `{ websocket: true }`
   await app.register(websocket)
+
+  // Límite de intentos: solo se aplica a las rutas que lo piden con
+  // `config.rateLimit` (login y registro), no a todo el API.
+  await app.register(rateLimit, { global: false })
 
   app.decorate('prisma', prisma)
   app.decorate('hub', hub)
